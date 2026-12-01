@@ -5,7 +5,7 @@ import { getCompany, getProduct, getProducts } from "@/lib/content"
 import InterestFormWrapper from "@/components/cars/interest-form-wrapper"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, MessageCircle } from "lucide-react"
-import { formatGHS, formatUSD } from "@/lib/currency"
+import { priceLines } from "@/lib/currency"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -30,8 +30,10 @@ export default async function ProductDetailPage({ params }: Props) {
   if (!product) notFound()
   const company = await getCompany()
 
+  const price = priceLines(product)
+
   const whatsappMessage = encodeURIComponent(
-    `Hi ${company.name}! I'm interested in the ${product.name} (${formatGHS(product.price)}). Can you tell me more?`
+    `Hi ${company.name}! I'm interested in the ${product.name}${product.price === null ? "" : ` (${price.main})`}. Can you tell me more?`
   )
 
   return (
@@ -96,14 +98,17 @@ export default async function ProductDetailPage({ params }: Props) {
           <div className="space-y-8">
             <div>
               <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                {product.category}
+                {product.available ? product.category : "Sold"}
               </span>
               <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 {product.name}
               </h1>
               <div className="mt-4">
-                <p className="text-4xl font-bold text-primary">{formatGHS(product.price)}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{formatUSD(product.price)}</p>
+                <p className="text-4xl font-bold text-primary">{price.main}</p>
+                {price.sub && <p className="mt-1 text-sm text-muted-foreground">{price.sub}</p>}
+                {product.leadTime && (
+                  <p className="mt-2 text-sm text-muted-foreground">Imported to order · delivery in {product.leadTime}</p>
+                )}
               </div>
             </div>
 
@@ -144,6 +149,7 @@ export default async function ProductDetailPage({ params }: Props) {
               </a>
             </Button>
 
+            {product.available && (
             <div className="overflow-hidden rounded-2xl border border-border">
               <div className="bg-primary px-6 py-4">
                 <h2 className="text-base font-semibold text-primary-foreground">I&apos;m Interested</h2>
@@ -152,9 +158,10 @@ export default async function ProductDetailPage({ params }: Props) {
                 </p>
               </div>
               <div className="p-6">
-                <InterestFormWrapper carId={product.id} carName={product.name} />
+                <InterestFormWrapper productId={product.id} productName={product.name} />
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>

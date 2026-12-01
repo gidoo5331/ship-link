@@ -1,89 +1,110 @@
-// Website content, edited by the client in Keystatic (/keystatic) and stored
-// as files in content/ and public/images/. Returns the same shapes the pages
-// used with the old hardcoded data/*.ts, so components didn't need to change.
-// When the ShipLink backend takes over, only this file needs swapping.
+// Website content. Company details are static (data/company.ts); the catalog
+// comes from the ShipLink API and is edited in the portal.
 
 import { cache } from "react"
-import { createReader } from "@keystatic/core/reader"
-import keystaticConfig from "@/keystatic.config"
-import type { Car, Company, Product } from "@/types"
+import { companyApiUrl } from "@/lib/api"
+import { company } from "@/data/company"
+import type { Company, Product, ProductSpec } from "@/types"
 
-const reader = createReader(process.cwd(), keystaticConfig)
+// products in this category get the /cars pages; everything else is /products
+export const CARS_CATEGORY = "cars"
 
-export const getCompany = cache(async (): Promise<Company> => {
-  const c = await reader.singletons.company.read()
-  if (!c) throw new Error("Company details are missing — fill them in at /keystatic")
-  return {
-    name: c.name,
-    tagline: c.tagline,
-    phone: c.phone,
-    email: c.email,
-    address: c.address,
-    logoUrl: c.logo ?? "",
-    whatsapp: c.whatsapp,
-    about: c.about,
-    heroHeading: c.heroHeading,
-    heroSubheading: c.heroSubheading,
+// portal edits show up on the site within this many seconds
+const REVALIDATE_SECONDS = 60
+
+// the API answers in snake_case
+function camelize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(camelize)
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase()), camelize(v)])
+    )
   }
-})
-
-// All cars, available first (the pages filter sold ones out)
-export const getCars = cache(async (): Promise<Car[]> => {
-  const entries = await reader.collections.cars.all()
-  return entries
-    .map(({ slug, entry }) => ({
-      id: slug,
-      slug,
-      make: entry.make,
-      model: entry.model,
-      year: Number(entry.year),
-      price: entry.price,
-      mileage: entry.mileage,
-      engineSize: entry.engineSize,
-      transmission: entry.transmission,
-      color: entry.color,
-      condition: entry.condition,
-      images: [...entry.images],
-      features: [...entry.features],
-      description: entry.description,
-      available: entry.available,
-    }))
-    .sort((a, b) => Number(b.available) - Number(a.available) || b.year - a.year)
-})
-
-export async function getCar(slug: string): Promise<Car | undefined> {
-  return (await getCars()).find((c) => c.slug === slug)
+  return value
 }
 
-// Category names in the order set in Keystatic
-export const getCategories = cache(async (): Promise<string[]> => {
-  const entries = await reader.collections.categories.all()
-  return entries
-    .sort((a, b) => (a.entry.sortOrder ?? 0) - (b.entry.sortOrder ?? 0) || a.entry.name.localeCompare(b.entry.name))
-    .map(({ entry }) => entry.name)
+// null when the API says 404
+async function get<T>(path: string): Promise<T | null> {
+  const res = await fetch(companyApiUrl(path), { next: { revalidate: REVALIDATE_SECONDS } })
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`ShipLink API ${res.status} for ${path}`)
+  return camelize(await res.json()) as T
+}
+
+type ApiProduct = {
+  id: string
+  slug: string
+  name: string
+  description: string | null
+  price: number | null
+  currency: string
+  availability: "AVAILABLE" | "ON_REQUEST" | "SOLD"
+  leadTime: string | null
+  images: string[]
+  specs: ProductSpec[]
+  features: string[]
+  category: { name: string; slug: string } | null
+}
+
+// async so pages don't change if company details ever move back to the API
+export async function getCompany(): Promise<Company> {
+  return company
+}
+
+function toProduct(p: ApiProduct): Product {
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    category: p.category?.name ?? "Other",
+    categorySlug: p.category?.slug ?? "",
+    price: p.price,
+    currency: p.currency,
+    images: p.images,
+    specs: p.specs.filter((s) => s.label?.trim()),
+    features: p.features,
+    description: p.description ?? "",
+    available: p.availability !== "SOLD",
+    leadTime: p.availability === "ON_REQUEST" ? p.leadTime ?? "" : null,
+  }
+}
+
+const isCar = (p: Product) => p.categorySlug === CARS_CATEGORY
+
+// published, unsold, for sale — newest first. Rentals aren't on this site.
+const getListed = cache(async (): Promise<Product[]> => {
+  const products = await get<ApiProduct[]>("/products?listing=sale")
+  return (products ?? []).map(toProduct)
 })
 
-export const getProducts = cache(async (): Promise<Product[]> => {
-  const [entries, categories] = await Promise.all([
-    reader.collections.products.all(),
-    reader.collections.categories.all(),
-  ])
-  const categoryName = new Map(categories.map(({ slug, entry }) => [slug, entry.name]))
+export const getCars = cache(async () => (await getListed()).filter(isCar))
 
-  return entries.map(({ slug, entry }) => ({
-    id: slug,
-    slug,
-    name: entry.name,
-    category: (entry.category && categoryName.get(entry.category)) || "Other",
-    price: entry.price,
-    images: [...entry.images],
-    specs: entry.specs.filter((s) => s.label.trim()).map((s) => ({ label: s.label, value: s.value })),
-    features: [...entry.features],
-    description: entry.description,
-    available: entry.available,
-  }))
+export const getProducts = cache(async () => (await getListed()).filter((p) => !isCar(p)))
+
+// sold items aren't listed, but their page still opens
+const getBySlug = cache(async (slug: string) => {
+  const product = await get<ApiProduct>(`/products/${encodeURIComponent(slug)}`)
+  return product ? toProduct(product) : undefined
 })
+
+export async function getCar(slug: string): Promise<Product | undefined> {
+  const product = await getBySlug(slug)
+  return product && isCar(product) ? product : undefined
+}
 
 export async function getProduct(slug: string): Promise<Product | undefined> {
-  return (await getProducts()).find((p) => p.slug === slug)
+  const product = await getBySlug(slug)
+  return product && !isCar(product) ? product : undefined
+}
+
+// category names that have something on /products, in the portal's order
+export const getCategories = cache(async (): Promise<string[]> => {
+  const categories = (await get<{ name: string; slug: string }[]>("/categories")) ?? []
+  return categories.filter((c) => c.slug !== CARS_CATEGORY).map((c) => c.name)
+})
+
+// a spec by label, e.g. spec(car, "Mileage") — labels are free text in the portal
+export function spec(product: Product, label: string): string | undefined {
+  const found = product.specs.find((s) => s.label.trim().toLowerCase() === label.toLowerCase())
+  return found ? String(found.value) : undefined
 }

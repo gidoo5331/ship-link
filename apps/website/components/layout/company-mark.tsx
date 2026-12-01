@@ -1,6 +1,6 @@
 import type { Company } from "@/types"
 
-// The logo from Keystatic, or the company's initials if there isn't one
+// The logo uploaded in the portal, or the company's initials if there isn't one
 export default function CompanyMark({ company }: { company: Company }) {
   if (company.logoUrl) {
     return (

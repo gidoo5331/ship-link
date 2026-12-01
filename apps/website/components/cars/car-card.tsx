@@ -1,16 +1,21 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import type { Car } from "@/types"
+import type { Product } from "@/types"
 import { Fuel, Gauge, ArrowRight, Camera } from "lucide-react"
-import { formatGHS, formatUSD } from "@/lib/currency"
+import { priceLines } from "@/lib/currency"
+import { spec } from "@/lib/content"
 
 type Props = {
-  car: Car
+  car: Product
 }
 
 export default function CarCard({ car }: Props) {
-  const formattedMileage = car.mileage.toLocaleString("en-US")
+  const price = priceLines(car)
+  const badge = car.leadTime !== null ? "Imported to order" : spec(car, "Condition")
+  const mileage = spec(car, "Mileage")
+  const engine = spec(car, "Engine") ?? spec(car, "Engine Size")
+  const transmission = spec(car, "Transmission")
 
   return (
     <Card className="overflow-hidden py-0 transition-shadow hover:shadow-md">
@@ -19,7 +24,7 @@ export default function CarCard({ car }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={car.images[0]}
-            alt={`${car.year} ${car.make} ${car.model}`}
+            alt={car.name}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -35,9 +40,13 @@ export default function CarCard({ car }: Props) {
           </div>
         )}
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span className="whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-sm">
-            {car.condition}
-          </span>
+          {badge ? (
+            <span className="whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-sm">
+              {badge}
+            </span>
+          ) : (
+            <span />
+          )}
           {car.images.length > 1 && (
             <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-black/60 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
               <Camera className="h-3.5 w-3.5" aria-hidden />
@@ -49,31 +58,28 @@ export default function CarCard({ car }: Props) {
       </div>
 
       <CardContent className="p-5">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              {car.year}
-            </p>
-            <h3 className="mt-0.5 text-base font-semibold text-foreground">
-              {car.make} {car.model}
-            </h3>
-          </div>
-          <div className="text-right">
-            <p className="text-lg font-bold text-primary">{formatGHS(car.price)}</p>
-            <p className="text-xs text-muted-foreground">{formatUSD(car.price)}</p>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-base font-semibold text-foreground">{car.name}</h3>
+          <div className="shrink-0 text-right">
+            <p className="text-lg font-bold text-primary">{price.main}</p>
+            {price.sub && <p className="text-xs text-muted-foreground">{price.sub}</p>}
           </div>
         </div>
 
         <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Gauge className="h-3.5 w-3.5" />
-            {formattedMileage} km
-          </span>
-          <span className="flex items-center gap-1">
-            <Fuel className="h-3.5 w-3.5" />
-            {car.engineSize}
-          </span>
-          <span>{car.transmission}</span>
+          {mileage && (
+            <span className="flex items-center gap-1">
+              <Gauge className="h-3.5 w-3.5" />
+              {mileage}
+            </span>
+          )}
+          {engine && (
+            <span className="flex items-center gap-1">
+              <Fuel className="h-3.5 w-3.5" />
+              {engine}
+            </span>
+          )}
+          {transmission && <span>{transmission}</span>}
         </div>
 
         <Button asChild variant="outline" size="sm" className="mt-4 w-full">

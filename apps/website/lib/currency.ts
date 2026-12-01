@@ -1,17 +1,19 @@
+import type { Product } from "@/types"
+
 export const USD_TO_GHS = 11.45
 
-export function formatGHS(usd: number): string {
-  return (usd * USD_TO_GHS).toLocaleString("en-GH", {
+function format(amount: number, currency: string): string {
+  return amount.toLocaleString(currency === "GHS" ? "en-GH" : "en-US", {
     style: "currency",
-    currency: "GHS",
+    currency,
     maximumFractionDigits: 0,
   })
 }
 
-export function formatUSD(usd: number): string {
-  return usd.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  })
+// Headline price, plus the original USD under a GHS estimate for USD prices
+export function priceLines(product: Pick<Product, "price" | "currency">): { main: string; sub?: string } {
+  const { price, currency } = product
+  if (price === null) return { main: "Price on request" }
+  if (currency === "USD") return { main: format(price * USD_TO_GHS, "GHS"), sub: format(price, "USD") }
+  return { main: format(price, currency) }
 }
