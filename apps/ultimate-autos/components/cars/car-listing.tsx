@@ -1,15 +1,20 @@
 import type { ReactNode } from "react"
 import type { Product } from "@/types"
 import CarBrowser from "./car-browser"
+import PageHeader from "@/components/layout/page-header"
 
 // Page header + grid of cars, shared by /cars and /rent
 export default function CarListing({
+  eyebrow,
+  crumb,
   title,
   subtitle,
   cars,
   mode,
   empty,
 }: {
+  eyebrow: string
+  crumb: string
   title: string
   subtitle: string
   cars: Product[]
@@ -19,19 +24,14 @@ export default function CarListing({
   const available = cars.filter((c) => c.available)
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy to-royal">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0,transparent_90px,rgb(255_255_255/0.05)_90px,rgb(255_255_255/0.05)_91px)]"
-        />
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h1>
-          <p className="mt-2 text-base text-blue-100">
-            {subtitle}
-            {available.length > 0 && ` · ${available.length} ${available.length === 1 ? "car" : "cars"} available`}
+      <PageHeader eyebrow={eyebrow} title={title} intro={subtitle} crumb={crumb}>
+        {available.length > 0 && (
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-navy/10 bg-white px-3.5 py-1.5 text-sm font-medium text-navy shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+            {available.length} {available.length === 1 ? "car" : "cars"} available
           </p>
-        </div>
-      </div>
+        )}
+      </PageHeader>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {available.length === 0 ? (

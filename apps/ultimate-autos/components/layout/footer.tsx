@@ -6,8 +6,10 @@ import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
 
 export default async function Footer() {
   const company = await getCompany()
+  // max-lg:[body:has(#car-bar)_&]:pb-20 — extra room on phones when a car page's
+  // fixed contact bar would cover the end of the footer
   return (
-    <footer className="bg-navy text-blue-100/80">
+    <footer className="bg-navy text-blue-100/80 max-lg:[body:has(#car-bar)_&]:pb-20">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           <div>

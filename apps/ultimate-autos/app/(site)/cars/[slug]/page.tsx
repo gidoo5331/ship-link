@@ -68,7 +68,7 @@ export default async function CarDetailPage({ params }: Props) {
 
   return (
     <>
-      <div className="bg-white pb-24 pt-6 sm:pt-8 lg:pb-16">
+      <div className="bg-white pb-12 pt-6 sm:pt-8 lg:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-navy">Home</Link>
@@ -83,15 +83,39 @@ export default async function CarDetailPage({ params }: Props) {
             <div className="min-w-0 space-y-10">
               <CarGallery images={car.images} alt={car.name} />
 
+              {/* Phones: name and price straight after the photos (desktop has them in the side panel) */}
+              <div className="-mt-4 lg:hidden">
+                {badge && (
+                  <span className="inline-flex rounded-full bg-[#e9effa] px-3 py-1 text-xs font-semibold text-royal">{badge}</span>
+                )}
+                <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-navy">{car.name}</h1>
+                {car.forSale && (
+                  <p className="mt-2 text-2xl font-bold text-royal">
+                    {price.main}
+                    {price.sub && <span className="ml-2 text-sm font-medium text-muted-foreground">{price.sub}</span>}
+                  </p>
+                )}
+                {car.leadTime && <p className="mt-1 text-sm text-muted-foreground">Delivery in {car.leadTime}</p>}
+                {rental && (
+                  <p className={car.forSale ? "mt-1 text-sm font-semibold text-navy" : "mt-2 text-2xl font-bold text-royal"}>
+                    {car.forSale && "Also for rent: "}
+                    {rentalLine(rental)}
+                  </p>
+                )}
+                <a href="#enquire" className="mt-4 flex h-11 items-center justify-center rounded-lg bg-navy text-[15px] font-semibold text-white">
+                  {car.available ? "I'm interested" : "Ask about similar cars"}
+                </a>
+              </div>
+
               {keySpecs.length > 0 && (
                 <section>
                   <h2 className="text-lg font-bold text-navy">Key details</h2>
-                  <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  <dl className="mt-4 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-5">
                     {keySpecs.map(({ label, value, icon: Icon }) => (
-                      <div key={label} className="rounded-xl bg-slate-50 p-4 ring-1 ring-navy/5">
+                      <div key={label} className="min-w-0 rounded-xl bg-slate-50 p-3 ring-1 ring-navy/5 sm:p-4">
                         <Icon className="h-5 w-5 text-royal" aria-hidden />
                         <dt className="mt-2 text-xs text-muted-foreground">{label}</dt>
-                        <dd className="mt-0.5 text-sm font-semibold text-foreground">{value}</dd>
+                        <dd className="mt-0.5 truncate text-sm font-semibold text-foreground">{value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -140,9 +164,9 @@ export default async function CarDetailPage({ params }: Props) {
             </div>
 
             {/* Right — price and form, stays in view on desktop */}
-            <div className="lg:sticky lg:top-24 lg:self-start">
+            <div id="enquire" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
               <div className="overflow-hidden rounded-2xl shadow-xl shadow-navy/10 ring-1 ring-navy/10">
-                <div className="bg-gradient-to-br from-navy to-royal p-6 text-white">
+                <div className="hidden bg-gradient-to-br from-navy to-royal p-6 text-white lg:block">
                   {badge && (
                     <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{badge}</span>
                   )}
@@ -210,8 +234,8 @@ export default async function CarDetailPage({ params }: Props) {
       </div>
 
       <CarRow
+        eyebrow="You might also like"
         title={car.forSale ? "More cars for sale" : "More cars for rent"}
-        subtitle="You might also like these."
         cars={similar}
         href={listHref}
         mode={car.forSale ? "sale" : "rent"}
@@ -219,7 +243,7 @@ export default async function CarDetailPage({ params }: Props) {
       />
 
       {/* Mobile: quick contact bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 backdrop-blur lg:hidden">
+      <div id="car-bar" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-2">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-muted-foreground">{car.name}</p>

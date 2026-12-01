@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { Ship } from "lucide-react"
 import { getCompany } from "@/lib/content"
 import ServicePage from "@/components/forms/service-page"
 import ImportForm from "@/components/forms/import-form"
@@ -12,11 +11,12 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-// TODO(copy): the steps aren't on the flyer — confirm with Ultimate Autos
+// Steps from the "Ultimate Autos website" design canvas (Home artboard)
 const steps = [
-  { title: "Tell us the car you want", body: "Make, model, year and your budget — as much or as little as you know." },
-  { title: "Get options and a quote", body: "We find cars that match and give you the full cost, including shipping and duty." },
-  { title: "We handle the rest", body: "We buy, ship and clear the car, then hand it over to you in Accra." },
+  { title: "Tell us the car you want", body: "Share the make, model, year and your budget on WhatsApp or through our import form." },
+  { title: "We source it abroad", body: "We find matching cars from trusted sellers and send you the options to choose from." },
+  { title: "Shipping and clearing", body: "We handle shipping to Ghana and port clearing, and keep you updated along the way." },
+  { title: "Collect in Accra", body: "Pick up your car from us in East Legon, ready for the road." },
 ]
 
 export default async function ImportPage() {
@@ -24,9 +24,9 @@ export default async function ImportPage() {
   return (
     <ServicePage
       company={company}
-      icon={Ship}
+      eyebrow="Import"
       title="Import a Car"
-      description="Import cars from abroad, hassle-free"
+      description="Import cars from abroad, hassle-free. We handle it end to end."
       steps={steps}
       formTitle="The Car You Want"
       whatsappText={`Hi ${company.name}, I'd like to import a car.`}

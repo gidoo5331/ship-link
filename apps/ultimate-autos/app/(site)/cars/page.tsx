@@ -16,6 +16,8 @@ export default async function CarsPage() {
   const cars = await getCars()
   return (
     <CarListing
+      eyebrow="Buy"
+      crumb="Buy a car"
       title="Buy a Car"
       subtitle="Purchase your dream car with ease"
       cars={cars}

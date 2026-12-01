@@ -24,6 +24,15 @@ Navy `--navy`, royal blue `--royal` and a gold accent `--gold` (Tailwind `bg-nav
 
 The home hero follows the "Ultimate Autos website" design canvas (Home artboard): headline, pill, gold ticks and the flyer's blue car, cut out to `public/images/hero/hero-car.png`.
 
+## Layout pieces
+
+- `components/layout/page-header.tsx`: the light header every inner page uses (gold-bar label, navy title, breadcrumb). `section-heading.tsx`: the same label + heading for sections.
+- Home: hero → services → cars for sale / rent (`car-row.tsx`, swipeable on phones) → sell/import band → "Visit us" with a Google Maps embed and directions link.
+- `app/not-found.tsx` is at the root (not in `(site)`) so mistyped URLs get it; it renders its own header/footer.
+- `whatsapp-fab.tsx`: floating WhatsApp button, hidden on car pages, which have their own fixed bar on phones (`#car-bar`; the footer pads itself when it's present).
+- `app/icon.png`, `app/apple-icon.png` (from the logo) and `app/opengraph-image.tsx` (share preview); `(site)/layout.tsx` adds AutoDealer structured data. Set `NEXT_PUBLIC_SITE_URL` in production.
+- Gotcha: `sr-only` text inside a card is absolutely positioned; the card must be `relative` or it escapes horizontal scrollers and widens the page on phones.
+
 ## Stack
 
 Next.js App Router, TypeScript, Tailwind v4 + shadcn/ui, React Hook Form + Zod, Keystatic, Formspree.

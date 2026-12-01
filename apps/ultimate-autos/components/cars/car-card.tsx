@@ -24,7 +24,7 @@ export default function CarCard({ car, mode = "sale" }: Props) {
   return (
     <Link
       href={`/cars/${car.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
+      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
         {car.images[0] ? (

@@ -1,6 +1,6 @@
 import Hero from "@/components/home/hero"
 import Services from "@/components/home/services"
-import ContactStrip from "@/components/home/contact-strip"
+import VisitUs from "@/components/home/visit-us"
 import SellImportBand from "@/components/home/sell-import-band"
 import CarRow from "@/components/cars/car-row"
 import { getCars, getRentals } from "@/lib/content"
@@ -13,22 +13,23 @@ export default async function Home() {
       <Hero />
       <Services />
       <CarRow
-        title="Cars for Sale"
-        subtitle="A selection of what's available right now."
+        eyebrow="Buy"
+        title="Cars available now"
         cars={cars}
         href="/cars"
         mode="sale"
         className="bg-slate-50"
       />
       <CarRow
-        title="Cars for Rent"
+        eyebrow="Rent"
+        title="Cars for rent"
         subtitle="Flexible short & long term rentals."
         cars={rentals}
         href="/rent"
         mode="rent"
       />
       <SellImportBand />
-      <ContactStrip />
+      <VisitUs />
     </>
   )
 }

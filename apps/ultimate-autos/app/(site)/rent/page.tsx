@@ -16,6 +16,8 @@ export default async function RentPage() {
   const [company, rentals] = await Promise.all([getCompany(), getRentals()])
   return (
     <CarListing
+      eyebrow="Rent"
+      crumb="Rent a car"
       title="Rent a Car"
       subtitle="Flexible short & long term rentals"
       cars={rentals}

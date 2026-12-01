@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { ArrowLeftRight } from "lucide-react"
 import { getCompany } from "@/lib/content"
 import ServicePage from "@/components/forms/service-page"
 import SellForm from "@/components/forms/sell-form"
@@ -24,9 +23,9 @@ export default async function SellPage() {
   return (
     <ServicePage
       company={company}
-      icon={ArrowLeftRight}
+      eyebrow="Sell"
       title="Sell Your Car"
-      description="Get the best value for your car"
+      description="Get the best value for your car. Tell us about it and we'll come back with an offer."
       steps={steps}
       formTitle="Your Car's Details"
       whatsappText={`Hi ${company.name}, I'd like to sell my car.`}

@@ -1,131 +1,97 @@
 import type { Metadata } from "next"
+import { Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react"
 import { getCompany } from "@/lib/content"
-import { Phone, Mail, MapPin, MessageCircle } from "lucide-react"
+import PageHeader from "@/components/layout/page-header"
 import ContactFormWrapper from "@/components/contact/contact-form-wrapper"
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany()
   return {
     title: `Contact Us — ${company.name}`,
-    description: `Get in touch with ${company.name}. Call, WhatsApp, or send us a message.`,
+    description: `Call, WhatsApp or message ${company.name} in East Legon, Accra.`,
   }
 }
 
-
 export default async function ContactPage() {
   const company = await getCompany()
-  const contactDetails = [
-    {
-      icon: Phone,
-      label: "Phone",
-      value: company.phone,
-      href: `tel:${company.phone}`,
-    },
-    ...(company.email
-      ? [{ icon: Mail, label: "Email", value: company.email, href: `mailto:${company.email}` }]
-      : []),
+  const query = encodeURIComponent(company.address)
+  const details = [
+    { icon: Phone, label: "Phone", value: company.phone, href: `tel:${company.phone}` },
     {
       icon: MessageCircle,
       label: "WhatsApp",
-      value: "Chat with us directly",
-      href: `https://wa.me/${company.whatsapp}`,
+      value: "Chat with us — fastest reply",
+      href: `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`Hi ${company.name}, I have a question.`)}`,
       external: true,
-      highlight: true,
     },
+    ...(company.email ? [{ icon: Mail, label: "Email", value: company.email, href: `mailto:${company.email}` }] : []),
     {
       icon: MapPin,
-      label: "Address",
+      label: "Visit us",
       value: company.address,
-      href: undefined,
+      href: `https://www.google.com/maps/search/?api=1&query=${query}`,
+      external: true,
     },
-  ] as { icon: typeof Phone; label: string; value: string; href?: string; external?: boolean; highlight?: boolean }[]
+  ]
 
   return (
     <div className="bg-white">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-navy to-royal py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-              Get In Touch
-            </h1>
-            <p className="mt-4 text-base leading-7 text-blue-100">
-              Buying, selling, renting or importing — call, WhatsApp or send us a message.
-            </p>
+      <PageHeader
+        eyebrow="Contact"
+        title="Get in touch"
+        intro="Buying, selling, renting or importing: call, WhatsApp or send us a message."
+        crumb="Contact"
+      />
+
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:px-8">
+        <div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            {details.map(({ icon: Icon, label, value, href, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  className="group flex items-center gap-4 rounded-2xl border border-[#d8e0ee] p-4 transition-colors hover:border-royal/40 hover:bg-[#f4f7fc]"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e9effa] text-royal transition-colors group-hover:bg-royal group-hover:text-white">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-foreground">{label}</span>
+                    <span className="block text-sm text-slate-600">{value}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-[#d8e0ee]">
+            <iframe
+              title={`Map: ${company.address}`}
+              src={`https://maps.google.com/maps?q=${query}&z=15&output=embed`}
+              className="block h-[260px] w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${query}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-royal hover:underline"
+          >
+            <Navigation className="h-4 w-4" aria-hidden="true" />
+            Get directions
+          </a>
         </div>
-      </div>
 
-      {/* Content */}
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-
-          {/* Left — contact info */}
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-xl font-bold text-navy">Contact Details</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Reach us directly or send a message and we&apos;ll respond within 24 hours.
-              </p>
-            </div>
-
-            <ul className="space-y-5">
-              {contactDetails.map(({ icon: Icon, label, value, href, external, highlight }) => (
-                <li key={label} className="flex items-start gap-4">
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${highlight ? "bg-green-50" : "bg-primary/10"}`}>
-                    <Icon className={`h-5 w-5 ${highlight ? "text-green-600" : "text-primary"}`} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
-                    {href ? (
-                      <a
-                        href={href}
-                        target={external ? "_blank" : undefined}
-                        rel={external ? "noopener noreferrer" : undefined}
-                        className={`mt-0.5 text-sm font-medium ${highlight ? "text-green-600 hover:text-green-700" : "text-foreground hover:text-primary"} transition-colors`}
-                      >
-                        {value}
-                      </a>
-                    ) : (
-                      <p className="mt-0.5 text-sm text-foreground">{value}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            {/* WhatsApp CTA card */}
-            <div className="rounded-2xl border border-green-200 bg-green-50 p-6">
-              <div className="flex items-center gap-3">
-                <MessageCircle className="h-6 w-6 text-green-600" />
-                <h3 className="text-base font-semibold text-green-800">Fastest Response: WhatsApp</h3>
-              </div>
-              <p className="mt-2 text-sm text-green-700">
-                Send us a WhatsApp message and we typically respond within minutes during business hours.
-              </p>
-              <a
-                href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`Hi ${company.name}, I have a question.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Open WhatsApp
-              </a>
-            </div>
+        <div className="self-start rounded-2xl border border-[#d8e0ee] bg-white p-5 shadow-xl shadow-navy/5 sm:p-8">
+          <h2 className="text-xl font-bold text-navy">Send a message</h2>
+          <p className="mt-1 text-sm text-muted-foreground">We&apos;ll get back to you within 24 hours.</p>
+          <div className="mt-6">
+            <ContactFormWrapper />
           </div>
-
-          {/* Right — form */}
-          <div className="rounded-2xl border border-border p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-navy">Send a Message</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Fill in the form and we&apos;ll get back to you within 24 hours.
-            </p>
-            <div className="mt-6">
-              <ContactFormWrapper />
-            </div>
-          </div>
-
         </div>
       </div>
     </div>
