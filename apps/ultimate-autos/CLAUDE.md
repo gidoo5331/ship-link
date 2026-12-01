@@ -20,7 +20,7 @@ Every form calls `submitLead()` in `lib/leads.ts`, which posts to `NEXT_PUBLIC_F
 
 ## Branding
 
-Navy `--navy`, royal blue `--royal` and a gold accent `--gold` (Tailwind `bg-navy`, `text-royal`, `text-gold`, …) in `app/globals.css`; Montserrat headings, Inter body. The logo is the flyer's shield (`public/images/company/logo.png`, set in Keystatic); it has a white background, so `components/layout/wordmark.tsx` puts it on a white tile over dark backgrounds.
+Navy `--navy`, royal blue `--royal` and a gold accent `--gold` (Tailwind `bg-navy`, `text-royal`, `text-gold`, …) in `app/globals.css`; Montserrat headings, Inter body, self-hosted from `app/fonts/` via `next/font/local` (don't switch back to `next/font/google`: its font downloads break Turbopack builds on Vercel). The logo is the flyer's shield (`public/images/company/logo.png`, set in Keystatic); it has a white background, so `components/layout/wordmark.tsx` puts it on a white tile over dark backgrounds.
 
 The home hero follows the "Ultimate Autos website" design canvas (Home artboard): headline, pill, gold ticks and the flyer's blue car, cut out to `public/images/hero/hero-car.png`.
 
