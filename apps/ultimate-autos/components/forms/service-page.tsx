@@ -1,6 +1,7 @@
 import { MessageCircle } from "lucide-react"
 import type { Company } from "@/types"
 import PageHeader from "@/components/layout/page-header"
+import type { ReactNode } from "react"
 
 // Layout for the Sell and Import pages. The form comes first on phones (it's
 // what people came for); on desktop the steps sit beside it.
@@ -12,6 +13,7 @@ export default function ServicePage({
   steps,
   formTitle,
   whatsappText,
+  aside,
   children,
 }: {
   company: Company
@@ -21,11 +23,12 @@ export default function ServicePage({
   steps: { title: string; body: string }[]
   formTitle: string
   whatsappText: string
+  aside?: ReactNode
   children: React.ReactNode
 }) {
   return (
     <div className="bg-white">
-      <PageHeader eyebrow={eyebrow} title={title} intro={description} crumb={title} />
+      <PageHeader eyebrow={eyebrow} title={title} intro={description} crumb={title} aside={aside} />
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:px-8">
         <div className="order-2 lg:order-1">

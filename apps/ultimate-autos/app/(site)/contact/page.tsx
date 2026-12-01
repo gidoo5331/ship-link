@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react"
 import { getCompany } from "@/lib/content"
 import PageHeader from "@/components/layout/page-header"
+import { CarArt } from "@/components/layout/header-art"
 import ContactFormWrapper from "@/components/contact/contact-form-wrapper"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,6 +42,14 @@ export default async function ContactPage() {
         title="Get in touch"
         intro="Buying, selling, renting or importing: call, WhatsApp or send us a message."
         crumb="Contact"
+        aside={
+          <CarArt
+            chips={[
+              { icon: Phone, label: "Call us", value: company.phone },
+              { icon: MapPin, label: "Visit us", value: "East Legon, Accra" },
+            ]}
+          />
+        }
       />
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:px-8">

@@ -40,7 +40,9 @@ export default function CarRow({
           </Link>
         </div>
 
-        <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
+        {/* scroll-px-4: snapping honours the side padding (else cards snap flush to the screen edge);
+            the 1px ::after keeps a right-hand gap after the last card on iOS Safari */}
+        <div className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] after:w-px after:shrink-0 after:content-[''] sm:mx-0 sm:scroll-px-0 sm:after:hidden sm:mt-10 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
           {shown.map((car) => (
             <div key={car.id} className="w-[82%] shrink-0 snap-start sm:w-auto">
               <CarCard car={car} mode={mode} />

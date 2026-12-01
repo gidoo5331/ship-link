@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Check } from "lucide-react"
+import { ArrowRight, Check, MapPin, ShieldCheck } from "lucide-react"
+import { CarArt } from "@/components/layout/header-art"
 import { getCompany } from "@/lib/content"
 import PageHeader from "@/components/layout/page-header"
 import Services from "@/components/home/services"
@@ -19,7 +20,20 @@ export default async function AboutPage() {
   const ticks = company.slogan.split(/\s*[•·]\s*/).filter(Boolean)
   return (
     <div className="bg-white">
-      <PageHeader eyebrow="About us" title={`About ${company.name}`} intro={company.about} crumb="About">
+      <PageHeader
+        eyebrow="About us"
+        title={`About ${company.name}`}
+        intro={company.about}
+        crumb="About"
+        aside={
+          <CarArt
+            chips={[
+              { icon: ShieldCheck, label: company.name, value: ticks.join(" · ") },
+              { icon: MapPin, label: "Find us", value: "East Legon, Accra" },
+            ]}
+          />
+        }
+      >
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold text-navy">
           {ticks.map((t) => (
             <li key={t} className="flex items-center gap-1.5">
