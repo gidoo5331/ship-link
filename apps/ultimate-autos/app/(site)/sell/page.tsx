@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { getCompany } from "@/lib/content"
 import ServicePage from "@/components/forms/service-page"
+import { CarArt } from "@/components/layout/header-art"
+import { MessageCircle, Tag } from "lucide-react"
 import SellForm from "@/components/forms/sell-form"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,6 +31,14 @@ export default async function SellPage() {
       steps={steps}
       formTitle="Your Car's Details"
       whatsappText={`Hi ${company.name}, I'd like to sell my car.`}
+      aside={
+        <CarArt
+          chips={[
+            { icon: Tag, label: "Sell your car", value: "Quick, fair offer" },
+            { icon: MessageCircle, label: "Or chat on WhatsApp", value: company.phone },
+          ]}
+        />
+      }
     >
       <SellForm />
     </ServicePage>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { getCompany } from "@/lib/content"
 import ServicePage from "@/components/forms/service-page"
+import { CarArt } from "@/components/layout/header-art"
+import { MapPin, Ship } from "lucide-react"
 import ImportForm from "@/components/forms/import-form"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,6 +32,14 @@ export default async function ImportPage() {
       steps={steps}
       formTitle="The Car You Want"
       whatsappText={`Hi ${company.name}, I'd like to import a car.`}
+      aside={
+        <CarArt
+          chips={[
+            { icon: Ship, label: "Imported from abroad", value: "Hassle-free" },
+            { icon: MapPin, label: "Collect in", value: "East Legon, Accra" },
+          ]}
+        />
+      }
     >
       <ImportForm />
     </ServicePage>

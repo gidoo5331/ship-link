@@ -9,12 +9,14 @@ export default function PageHeader({
   title,
   intro,
   crumb,
+  aside,
   children,
 }: {
   eyebrow: string
   title: string
   intro?: ReactNode
   crumb?: string // breadcrumb label for this page, after Home
+  aside?: ReactNode // right-hand visual on desktop (see header-art.tsx)
   children?: ReactNode
 }) {
   return (
@@ -23,7 +25,12 @@ export default function PageHeader({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0,transparent_90px,oklch(0.47_0.2_263/0.045)_90px,oklch(0.47_0.2_263/0.045)_91px)]"
       />
-      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div
+        className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:px-8 ${
+          aside ? "lg:grid-cols-[1.1fr_1fr] lg:py-12" : ""
+        }`}
+      >
+        <div>
         {crumb && (
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-navy">Home</Link>
@@ -40,6 +47,8 @@ export default function PageHeader({
         </h1>
         {intro && <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">{intro}</p>}
         {children}
+        </div>
+        {aside && <div className="relative hidden h-[300px] lg:block">{aside}</div>}
       </div>
     </div>
   )
