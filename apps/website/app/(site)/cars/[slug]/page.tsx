@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { getCar, getCars, getCompany } from "@/lib/content"
-import type { Car } from "@/types"
+import { getCar, getCars, getCompany, spec } from "@/lib/content"
 import CarGallery from "@/components/cars/car-gallery"
 import InterestForm from "@/components/cars/interest-form"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, MessageCircle } from "lucide-react"
-import { formatGHS, formatUSD } from "@/lib/currency"
+import { priceLines } from "@/lib/currency"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -23,19 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!car) return {}
   const company = await getCompany()
   return {
-    title: `${car.year} ${car.make} ${car.model} — ${company.name}`,
+    title: `${car.name} — ${company.name}`,
     description: car.description,
   }
 }
-
-const specRows = (car: Car) => [
-  { label: "Year", value: car.year },
-  { label: "Condition", value: car.condition },
-  { label: "Colour", value: car.color },
-  { label: "Mileage", value: `${car.mileage.toLocaleString("en-US")} km` },
-  { label: "Engine", value: car.engineSize },
-  { label: "Transmission", value: car.transmission },
-]
 
 export default async function CarDetailPage({ params }: Props) {
   const { slug } = await params
@@ -44,10 +34,12 @@ export default async function CarDetailPage({ params }: Props) {
   if (!car) notFound()
   const company = await getCompany()
 
-  const carName = `${car.year} ${car.make} ${car.model}`
+  const carName = car.name
+  const price = priceLines(car)
+  const badge = !car.available ? "Sold" : car.leadTime !== null ? "Imported to order" : spec(car, "Condition")
 
   const whatsappMessage = encodeURIComponent(
-    `Hi ${company.name}! I'm interested in the ${carName} (${formatGHS(car.price)}). Can you tell me more?`
+    `Hi ${company.name}! I'm interested in the ${carName}${car.price === null ? "" : ` (${price.main})`}. Can you tell me more?`
   )
 
   return (
@@ -66,12 +58,13 @@ export default async function CarDetailPage({ params }: Props) {
           <div className="space-y-8">
             <CarGallery images={car.images} alt={carName} />
 
+            {car.specs.length > 0 && (
             <div>
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Specifications
               </h2>
               <dl className="mt-3 divide-y divide-border rounded-xl border border-border overflow-hidden">
-                {specRows(car).map(({ label, value }) => (
+                {car.specs.map(({ label, value }) => (
                   <div key={label} className="flex items-center justify-between px-4 py-3">
                     <dt className="text-sm text-muted-foreground">{label}</dt>
                     <dd className="text-sm font-medium text-foreground">{value}</dd>
@@ -79,6 +72,7 @@ export default async function CarDetailPage({ params }: Props) {
                 ))}
               </dl>
             </div>
+            )}
 
             {car.features.length > 0 && (
               <div>
@@ -102,15 +96,20 @@ export default async function CarDetailPage({ params }: Props) {
           {/* Right — price, description, form */}
           <div className="space-y-8">
             <div>
-              <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                {car.condition}
-              </span>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {badge && (
+                <span className="mb-3 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                  {badge}
+                </span>
+              )}
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 {carName}
               </h1>
               <div className="mt-4">
-                <p className="text-4xl font-bold text-primary">{formatGHS(car.price)}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{formatUSD(car.price)}</p>
+                <p className="text-4xl font-bold text-primary">{price.main}</p>
+                {price.sub && <p className="mt-1 text-sm text-muted-foreground">{price.sub}</p>}
+                {car.leadTime && (
+                  <p className="mt-2 text-sm text-muted-foreground">Delivery in {car.leadTime}</p>
+                )}
               </div>
             </div>
 
@@ -132,15 +131,17 @@ export default async function CarDetailPage({ params }: Props) {
               </a>
             </Button>
 
+            {car.available && (
             <div className="rounded-2xl border border-border p-6">
               <h2 className="text-base font-semibold text-foreground">I&apos;m Interested</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Fill in your details and we&apos;ll connect you with a local agent.
               </p>
               <div className="mt-5">
-                <InterestForm carId={car.id} carName={carName} />
+                <InterestForm productId={car.id} productName={carName} />
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>

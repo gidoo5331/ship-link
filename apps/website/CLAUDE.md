@@ -11,7 +11,7 @@ kumasi-imports.shiplink.com
 
 Next.js middleware reads the subdomain from the request host, resolves the matching company from the API, and renders that company's content — their branding, inventory, and contact details. One codebase, one Vercel deployment, many companies.
 
-**Current phase:** The first company's site is **static** — content is hardcoded in local data files. Once the portal is live and the company has entered their details, static content is replaced with live API data fetched by subdomain.
+**Current phase:** This deployment serves **one company** (Frank Ventures), chosen by `NEXT_PUBLIC_COMPANY_SUBDOMAIN` — no subdomain middleware. Another company gets its own deployment of a site with a different env value; all share the one backend. Company info (name, tagline, hero text, contact details) is static in `data/company.ts`; categories and products come live from the backend's public API (`lib/content.ts`, revalidated every 60s). Cars are products in the category with slug `cars` (shown on `/cars`, details from the product's specs); everything else is on `/products`. Sections below about static data files, Keystatic-era content and middleware are historical.
 
 The company imports multiple product types: **cars, generators, microwaves, electronics, and household items**. The site is not car-only.
 
@@ -27,8 +27,10 @@ The site has one critical interactive feature: an **agent referral flow** on eve
 | Language | TypeScript (strict mode) |
 | Styling | Tailwind CSS + shadcn/ui |
 | Forms | React Hook Form + Zod |
-| Form submission (now) | Formspree (no backend needed yet) |
-| Form submission (later) | ShipLink backend API (`POST /api/v1/leads`) |
+| Company details | Static, `data/company.ts` (one per company site) |
+| Catalog | ShipLink backend public API (`lib/content.ts`), edited in the portal |
+| Interest forms | ShipLink backend (`POST /api/v1/public/companies/:subdomain/leads`), posted from the browser |
+| Contact form | Formspree |
 | Animations | Tailwind + CSS (keep it light) |
 | Deployment | Vercel |
 
@@ -360,11 +362,9 @@ Only `lib/get-company.ts` and the form submission handler change. All pages and 
 ```env
 # .env.local
 
-# Static phase
-NEXT_PUBLIC_FORMSPREE_URL=https://formspree.io/f/your-form-id
-
-# API phase (add when backend is live)
-NEXT_PUBLIC_API_URL=https://api.shiplink.com
+NEXT_PUBLIC_SHIPLINK_API_URL=https://api.shiplink.com/api/v1
+NEXT_PUBLIC_COMPANY_SUBDOMAIN=frank-ventures   # the company's subdomain in the portal
+NEXT_PUBLIC_FORMSPREE_URL=https://formspree.io/f/your-form-id   # contact page only
 ```
 
 ---

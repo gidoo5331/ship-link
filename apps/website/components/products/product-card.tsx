@@ -3,11 +3,13 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import type { Product } from "@/types"
 import { ArrowRight, Tag } from "lucide-react"
-import { formatGHS, formatUSD } from "@/lib/currency"
+import { priceLines } from "@/lib/currency"
 
 type Props = { product: Product }
 
 export default function ProductCard({ product }: Props) {
+  const price = priceLines(product)
+
   return (
     <Card className="overflow-hidden py-0 transition-shadow hover:shadow-md">
       <div className="relative h-48 w-full overflow-hidden bg-slate-100">
@@ -34,8 +36,8 @@ export default function ProductCard({ product }: Props) {
         </h3>
 
         <div className="mt-3">
-          <p className="text-lg font-bold text-primary">{formatGHS(product.price)}</p>
-          <p className="text-xs text-muted-foreground">{formatUSD(product.price)}</p>
+          <p className="text-lg font-bold text-primary">{price.main}</p>
+          {price.sub && <p className="text-xs text-muted-foreground">{price.sub}</p>}
         </div>
 
         {product.specs.length > 0 && (
